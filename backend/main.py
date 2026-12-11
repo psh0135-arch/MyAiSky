@@ -1,9 +1,7 @@
 import os
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
-from fastapi.requests import Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from backend.database import init_db, insert_weather, get_recent_logs
 from backend.weather import fetch_weather
@@ -15,14 +13,15 @@ STATIC_DIR   = os.path.join(BASE_DIR, "frontend", "static")
 app = FastAPI(title="myAISky")
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
-templates = Jinja2Templates(directory=TEMPLATE_DIR)
 
 init_db()
 
 
-@app.get("/")
-def dashboard(request: Request):
-    return templates.TemplateResponse("dashboard.html", {"request": request})
+@app.get("/", response_class=HTMLResponse)
+def dashboard():
+    html_path = os.path.join(TEMPLATE_DIR, "dashboard.html")
+    with open(html_path, encoding="utf-8") as f:
+        return f.read()
 
 
 @app.get("/api/weather")
