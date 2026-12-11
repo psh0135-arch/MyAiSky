@@ -77,7 +77,7 @@ def fetch_weather(nx: int = 55, ny: int = 127) -> dict:
             "color":       color,
             "location":    "서울특별시 (nx=55, ny=127)",
             "updated_at":  updated_at,
-            "source":      "기상청 초단기실황",
+            "source":      "Korea Meteorological Administration (KMA)",
             "base_date":   base_date,
             "base_time":   base_time,
         }
@@ -92,6 +92,6 @@ def fetch_weather(nx: int = 55, ny: int = 127) -> dict:
             "color":       "#ef4444",
             "location":    "서울특별시 (nx=55, ny=127)",
             "updated_at":  now_str,
-            "source":      "기상청 초단기실황",
+            "source":      "Korea Meteorological Administration (KMA)",
             "error":       str(e),
         }

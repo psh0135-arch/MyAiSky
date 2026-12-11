@@ -302,7 +302,7 @@
   }
 
   async function fetchWeather() {
-    addLog('info', 'WeatherAgent → 기상청 초단기실황 API 요청 중...');
+    addLog('info', 'WeatherAgent → Korea Meteorological Administration (KMA) API 요청 중...');
     try {
       const d = await (await fetch('/api/weather')).json();
       if (d.error) throw new Error(d.error);
@@ -316,7 +316,7 @@
       document.getElementById('s-hum').textContent     = hum + '%';
       document.getElementById('s-wind').textContent    = wind + ' m/s';
       document.getElementById('s-status').textContent  = d.condition;
-      document.getElementById('s-updated').textContent = '기상청 ' + (d.base_date
+      document.getElementById('s-updated').textContent = 'KMA ' + (d.base_date
         ? `${d.base_date.slice(0,4)}-${d.base_date.slice(4,6)}-${d.base_date.slice(6)} ${d.base_time?.slice(0,2)}:${d.base_time?.slice(2)} 발표`
         : d.updated_at);
 
@@ -331,8 +331,8 @@
       // 색상 힌트
       if (d.color) document.getElementById('w-temp').style.color = d.color;
 
-      addLog('ok', `WeatherAgent → 기온 ${temp}°C / ${d.condition} (기상청 초단기실황)`);
-      if (!d.error) addLog('ok', 'DBAgent → 기상 데이터 SQLite 자동 저장 완료');
+      addLog('ok', `WeatherAgent → 기온 ${temp}°C / ${d.condition} (Korea Meteorological Administration)`);
+      if (!d.error) addLog('ok', 'DBAgent → KMA 기상 데이터 SQLite 자동 저장 완료');
     } catch (e) {
       addLog('err', 'WeatherAgent → API 오류: ' + e.message);
     }
@@ -393,8 +393,8 @@
   }
 
   // 초기 실행
-  addLog('info', 'System → myAISky 대시보드 초기화 (기상청 API + SQLite 연동 활성)');
-  addLog('info', 'AgentCore → 샌드박스 환경 활성화 / nx=55, ny=127 (서울)');
+  addLog('info', 'System → myAISky 대시보드 초기화 (KMA API + SQLite 연동 활성)');
+  addLog('info', 'AgentCore → 샌드박스 환경 활성화 / KMA nx=55, ny=127 (Seoul)');
   fetchWeather();
   loadDbLogs();
   setInterval(fetchWeather, 60000);
