@@ -233,10 +233,11 @@
       <div class="weather-main">
         <div class="temp-big" id="w-temp">--°</div>
         <div class="weather-details">
-          <span id="w-status">데이터 로딩 중...</span>
-          <span id="w-loc">📍 Seoul, KR</span>
+          <span id="w-status" style="font-size:1rem;font-weight:700;color:#1e293b">데이터 로딩 중...</span>
+          <span id="w-loc" style="margin-top:4px">📍 서울특별시</span>
           <span id="w-hum">💧 습도: --%</span>
-          <span id="w-wind">💨 풍속: -- km/h</span>
+          <span id="w-wind">💨 풍속: -- m/s</span>
+          <span id="w-source" style="margin-top:6px;font-size:0.72rem;background:#f1f5f9;padding:2px 8px;border-radius:999px;color:#64748b">📡 출처: --</span>
         </div>
       </div>
       <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:8px">온도 트렌드 (최근 24h)</p>
@@ -301,24 +302,37 @@
   }
 
   async function fetchWeather() {
-    addLog('info', 'WeatherAgent → Open-Meteo API 요청 시작...');
+    addLog('info', 'WeatherAgent → 기상청 초단기실황 API 요청 중...');
     try {
       const d = await (await fetch('/api/weather')).json();
       if (d.error) throw new Error(d.error);
 
       const temp = typeof d.temperature === 'number' ? d.temperature.toFixed(1) : '--';
-      document.getElementById('s-temp').textContent   = temp + '°C';
-      document.getElementById('s-hum').textContent    = d.humidity + '%';
-      document.getElementById('s-wind').textContent   = d.wind_speed + ' km/h';
-      document.getElementById('s-status').textContent = d.condition;
-      document.getElementById('s-updated').textContent = '갱신: ' + d.updated_at;
+      const wind = typeof d.wind_speed  === 'number' ? d.wind_speed.toFixed(1)  : '--';
+      const hum  = typeof d.humidity    === 'number' ? d.humidity               : '--';
+
+      // 통계 카드
+      document.getElementById('s-temp').textContent    = temp + '°C';
+      document.getElementById('s-hum').textContent     = hum + '%';
+      document.getElementById('s-wind').textContent    = wind + ' m/s';
+      document.getElementById('s-status').textContent  = d.condition;
+      document.getElementById('s-updated').textContent = '기상청 ' + (d.base_date
+        ? `${d.base_date.slice(0,4)}-${d.base_date.slice(4,6)}-${d.base_date.slice(6)} ${d.base_time?.slice(0,2)}:${d.base_time?.slice(2)} 발표`
+        : d.updated_at);
+
+      // 날씨 카드
       document.getElementById('w-temp').textContent   = temp + '°';
       document.getElementById('w-status').textContent = d.condition;
-      document.getElementById('w-hum').textContent    = '💧 습도: ' + d.humidity + '%';
-      document.getElementById('w-wind').textContent   = '💨 풍속: ' + d.wind_speed + ' km/h';
-      document.getElementById('w-loc').textContent    = '📍 ' + d.location;
+      document.getElementById('w-hum').textContent    = '💧 습도: ' + hum + '%';
+      document.getElementById('w-wind').textContent   = '💨 풍속: ' + wind + ' m/s';
+      document.getElementById('w-loc').textContent    = '📍 ' + (d.location ?? 'Seoul, KR');
+      document.getElementById('w-source').textContent = '📡 출처: ' + (d.source ?? '--');
 
-      addLog('ok', `WeatherAgent → 기온 ${temp}°C / ${d.condition} 수신 완료`);
+      // 색상 힌트
+      if (d.color) document.getElementById('w-temp').style.color = d.color;
+
+      addLog('ok', `WeatherAgent → 기온 ${temp}°C / ${d.condition} (기상청 초단기실황)`);
+      if (!d.error) addLog('ok', 'DBAgent → 기상 데이터 SQLite 자동 저장 완료');
     } catch (e) {
       addLog('err', 'WeatherAgent → API 오류: ' + e.message);
     }
@@ -379,8 +393,8 @@
   }
 
   // 초기 실행
-  addLog('info', 'System → myAISky 대시보드 초기화 (SQLite 연동 활성)');
-  addLog('info', 'AgentCore → 샌드박스 환경 활성화 완료');
+  addLog('info', 'System → myAISky 대시보드 초기화 (기상청 API + SQLite 연동 활성)');
+  addLog('info', 'AgentCore → 샌드박스 환경 활성화 / nx=55, ny=127 (서울)');
   fetchWeather();
   loadDbLogs();
   setInterval(fetchWeather, 60000);
